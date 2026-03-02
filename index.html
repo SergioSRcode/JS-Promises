@@ -36,22 +36,46 @@
   <script src="server.js"></script>
 
   <script>
-    function retryNTimes(fn, n, callback, ...args) {
+    // LS implementation
+    // function retryNTimes(fn, n, ...args) {
+    //   let attempts = 0;
+
+    //   function attempt() {
+    //     console.log(`Attempt number: ${attempts + 1}`);
+    //     return fn(...args)
+    //       .then((data) => data) // Resolve if successful
+    //       .catch((error) => {
+    //         if (attempts >= n) {
+    //           return Promise.reject(error); // Reject if max attempts reached
+    //         }
+    //         attempts++;
+    //         return attempt(); // Retry
+    //       });
+    //   }
+
+    //   return attempt();
+    // }
+
+    function retryNTimes(fn, n, ...args) {
       let attempts = 0;
 
       function attempt() {
         console.log(`Attempt number: ${attempts + 1}`);
-        fn(...args, (error, data) => {
-          if (!error || attempts >= n) {
-            callback(error, data);
-          } else {
-            attempts++;
-            attempt();
-          }
-        });
+        return fn(...args)
+          .then(data => data)
+          .catch(error => {
+            if (attempts >= n) {
+              // return Promise.reject(error); 
+              throw error;
+            } else {
+              attempts++;
+              console.log(`Retry attempt #${attempts}`);
+              return attempt();
+            }
+          });
       }
 
-      attempt();
+      return attempt();
     }
 
     // Handle form submission
