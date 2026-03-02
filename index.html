@@ -37,46 +37,46 @@
 
   <script>
     // LS implementation
-    // function retryNTimes(fn, n, ...args) {
-    //   let attempts = 0;
-
-    //   function attempt() {
-    //     console.log(`Attempt number: ${attempts + 1}`);
-    //     return fn(...args)
-    //       .then((data) => data) // Resolve if successful
-    //       .catch((error) => {
-    //         if (attempts >= n) {
-    //           return Promise.reject(error); // Reject if max attempts reached
-    //         }
-    //         attempts++;
-    //         return attempt(); // Retry
-    //       });
-    //   }
-
-    //   return attempt();
-    // }
-
     function retryNTimes(fn, n, ...args) {
       let attempts = 0;
 
       function attempt() {
         console.log(`Attempt number: ${attempts + 1}`);
         return fn(...args)
-          .then(data => data)
-          .catch(error => {
+          .then((data) => data) // Resolve if successful
+          .catch((error) => {
             if (attempts >= n) {
-              // return Promise.reject(error); 
-              throw error;
-            } else {
-              attempts++;
-              console.log(`Retry attempt #${attempts}`);
-              return attempt();
+              return Promise.reject(error); // Reject if max attempts reached
             }
+            attempts++;
+            return attempt(); // Retry
           });
       }
 
       return attempt();
     }
+
+    // function retryNTimes(fn, n, ...args) {
+    //   let attempts = 0;
+
+    //   function attempt() {
+    //     console.log(`Attempt number: ${attempts + 1}`);
+    //     return fn(...args)
+    //       .then(data => data)
+    //       .catch(error => {
+    //         if (attempts >= n) {
+    //           // return Promise.reject(error); 
+    //           throw error;
+    //         } else {
+    //           attempts++;
+    //           console.log(`Retry attempt #${attempts}`);
+    //           return attempt();
+    //         }
+    //       });
+    //   }
+
+    //   return attempt();
+    // }
 
     // Handle form submission
     document.getElementById('userForm').addEventListener('submit', function (event) {
@@ -91,10 +91,23 @@
       const username = document.getElementById('usernameInput').value.trim();
       const password = document.getElementById('passwordInput').value.trim();
 
-      authenticate(username, password)
+      // authenticate(username, password)
+      //   .then((userId) => {
+      //     userInfoDiv.textContent = 'Login Successful! Fetching your data...';
+      //     return fetchUserProfile(userId);
+      //   })
+      //   .then((userData) => {
+      //       userInfoDiv.textContent = `Hello, ${userData.name}!\nYou are ${userData.age} years old!`;
+      //   })
+      //   .catch(({message}) => {
+      //       errorMessageDiv.textContent = `Error: ${message}`;
+      //       errorMessageDiv.style.display = 'block';
+      //   });
+      // });
+      retryNTimes(authenticate, 2, username, password)
         .then((userId) => {
           userInfoDiv.textContent = 'Login Successful! Fetching your data...';
-          return fetchUserProfile(userId);
+          return retryNTimes(fetchUserProfile, 2, userId);
         })
         .then((userData) => {
             userInfoDiv.textContent = `Hello, ${userData.name}!\nYou are ${userData.age} years old!`;
