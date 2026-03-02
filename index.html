@@ -67,26 +67,19 @@
       const username = document.getElementById('usernameInput').value.trim();
       const password = document.getElementById('passwordInput').value.trim();
 
-      retryNTimes(authenticate, 2, (errorMessage, userId) => {
-        if (userId) {
+      authenticate(username, password)
+        .then((userId) => {
           userInfoDiv.textContent = 'Login Successful! Fetching your data...';
-
-          retryNTimes(fetchUserProfile, 2, (errorMessage, userData) => {
-            if (errorMessage) {
-              errorMessageDiv.textContent = `Error: ${errorMessage}`;
-              errorMessageDiv.style.display = 'block';
-            } else {
-              userInfoDiv.textContent = `Hello, ${userData.name}!\nYou are ${userData.age} years old!`;
-            }
-          }, userId)
-
-        } else {
-          errorMessageDiv.textContent = errorMessage;
-          errorMessageDiv.style.display = 'block';
-        }
-      }, username, password);
-        
-    });
+          return fetchUserProfile(userId);
+        })
+        .then((userData) => {
+            userInfoDiv.textContent = `Hello, ${userData.name}!\nYou are ${userData.age} years old!`;
+        })
+        .catch(({message}) => {
+            errorMessageDiv.textContent = `Error: ${message}`;
+            errorMessageDiv.style.display = 'block';
+        });
+      });
   </script>
 </body>
 </html>
